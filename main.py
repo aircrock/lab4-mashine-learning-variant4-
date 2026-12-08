@@ -127,7 +127,7 @@ def build_tasks(train_images: np.ndarray, train_targets: np.ndarray,
         "multiclass_onehot", "Многоклассовая классификация: one-hot кодирование",
         train_images[train_mask], test_images[test_mask],
         np.eye(3, dtype=np.int64)[y_cat_train], np.eye(3, dtype=np.int64)[y_cat_test],
-        MULTICLASS_CLASSES.copy(),
+        ["bottles", "bowls", "cans"],
         "Тот же набор изображений, что и в категориальной задаче; метки представлены "
         "векторами [1,0,0], [0,1,0], [0,0,1]."
     )
