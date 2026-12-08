@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: variant4-cifar100-experiment
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -34,5 +38,7 @@ jobs:
           git add results/
           if ! git diff --cached --quiet; then
             git commit -m "results: variant 4 CIFAR-100 experiment [skip ci]"
+            git fetch origin main
+            git rebase origin/main
             git push
           fi
