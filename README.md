@@ -1,61 +1,87 @@
-# Лабораторная работа — CIFAR-100, вариант 4
+# Лабораторная работа №4 — CIFAR-100, вариант 4
 
-Реализация задания по классификации изображений на CIFAR-100. Структура и подходы сверены с примером варианта 12, но метки, классы и отчёт настроены для варианта 4.
+Модульный проект для сравнения классических методов машинного обучения, ансамблевых алгоритмов и трёх свёрточных нейронных сетей на CIFAR-100. Организация проекта повторяет пример варианта 12, а классы и разметка соответствуют варианту 4.
 
-## Задание варианта 4
+## Постановка задач
 
-1. **Бинарная классификация:** суперкласс \`food containers\` (bottles, bowls, cans, cups, plates) против остальных классов CIFAR-100.
-2. **Многоклассовая классификация:** bottles, bowls, cans — отдельно с категориальными и one-hot метками.
-3. **Многометочная классификация:** одновременно определить суперкласс и точный класс:
-   - turtle → reptiles;
-   - snail → non-insect invertebrates;
-   - bottles → food containers.
-   Целевой вектор имеет 6 компонент: три суперкласса и три точных класса; у каждого изображения целевого набора активны две компоненты.
+1. **Бинарная классификация:** суперкласс food containers — bottle, bowl, can, cup, plate — против остальных 95 классов.
+2. **Многоклассовая классификация:** bottles, bowls, cans с категориальными метками.
+3. **One-Hot классификация:** те же три класса с one-hot кодированием.
+4. **Многометочная классификация:** одновременно определяется суперкласс и точный класс: turtle → reptiles, snail → non-insect invertebrates, bottle → food containers. Целевой вектор содержит 6 признаков; у каждого примера активны две метки.
 
-## Реализованные алгоритмы
+## Методы
 
-- KNN, SVM, Decision Tree;
-- Random Forest, Bagging, Gradient Boosting (\`HistGradientBoostingClassifier\`);
-- три PyTorch CNN: один свёрточный слой; несколько свёрточных слоёв; свёрточные блоки с BatchNorm, MaxPooling и Dropout.
+- Одиночные ML: KNN, SVM, Decision Tree.
+- Ансамбли: Random Forest, Bagging, Gradient Boosting (HistGradientBoostingClassifier).
+- Три CNN на PyTorch: CNN_SingleConv, CNN_MultiConv, CNN_Full_Pool_BN.
+- Подбор гиперпараметров классических и ансамблевых моделей через GridSearchCV.
 
-Для классических алгоритмов используется GridSearchCV. В качестве признаков используются стандартизованные пиксели, PCA (32 компоненты) и RGB-гистограммы. CNN обучаются на изображениях 32×32 напрямую.
+## Структура проекта
 
-## Запуск
+~~~text
+lab4-mashine-learning-variant4-/
+├── main.py
+├── config.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── .github/workflows/experiment.yml
+├── src/
+│   ├── data/
+│   │   ├── cifar100_loader.py
+│   │   └── preprocessing.py
+│   ├── models/
+│   │   ├── classical_ml.py
+│   │   ├── ensemble_ml.py
+│   │   └── cnn_models.py
+│   ├── training/
+│   │   ├── ml_trainer.py
+│   │   └── cnn_trainer.py
+│   ├── evaluation/
+│   │   ├── metrics.py
+│   │   ├── visualization.py
+│   │   └── report_generator.py
+│   └── utils/seed.py
+├── tests/test_pipeline.py
+└── results/
+    ├── summary_metrics.csv
+    ├── report.md
+    ├── report.pdf
+    └── plots/{binary,multiclass_cat,multiclass_onehot,multilabel}/
+~~~
 
-\`\`\`bash
+## Установка и запуск
+
+Требуется Python 3.10 или новее.
+
+~~~bash
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # Linux/macOS:
 source .venv/bin/activate
 pip install -r requirements.txt
-python main.py --quick --epochs 3
-\`\`\`
+~~~
 
-Первый запуск скачивает официальный CIFAR-100 в \`data/\`. Для полного перебора гиперпараметров и более продолжительного обучения:
-\`\`\`bash
-python main.py --epochs 15
-\`\`\`
+Полный запуск всех задач: python main.py
 
-Можно запустить отдельные задачи:
-\`\`\`bash
-python main.py --quick --tasks binary multilabel
-\`\`\`
+Быстрый запуск: python main.py --quick
+
+Отдельные задачи: python main.py --quick --tasks binary multilabel
+
+Число эпох и устройство: python main.py --epochs 15 --device cpu
+
+Первый запуск скачивает CIFAR-100 в data/. Датасет исключён из Git.
+
+## Проверка
+
+~~~bash
+python -m tests.test_pipeline
+~~~
+
+Smoke-тесты используют синтетические данные и проверяют построение задач, one-hot/multilabel разметку, выходы CNN и каталог моделей без скачивания датасета.
 
 ## Результаты
 
-После выполнения создаются:
+В results/ хранятся summary_metrics.csv, report.md, report.pdf и графики по каждой задаче: матрицы ошибок, сравнение Accuracy, кривые обучения CNN и число обучаемых параметров.
 
-- \`results/summary_metrics.csv\` — таблица Test Accuracy, дополнительных метрик, времени обучения и подобранных параметров;
-- \`results/report.md\` и \`results/report.pdf\` — отчёты;
-- \`results/plots/<task>/accuracy_comparison.png\` — сравнение методов;
-- \`results/plots/<task>/confusion_matrices/\` — матрицы ошибок для всех моделей (для multilabel — отдельная матрица 2×2 на каждую метку);
-- \`results/plots/<task>/cnn_learning_curves.png\` — кривые Loss и Accuracy;
-- \`results/plots/<task>/cnn_parameters_comparison.png\` — число обучаемых параметров CNN.
-
-## Методические замечания
-
-Для бинарной задачи тренировочная часть сбалансирована (2 500 положительных и 2 500 отрицательных изображений), чтобы алгоритмы не игнорировали целевой суперкласс. Тестирование выполняется на полной исходной тестовой выборке CIFAR-100, поэтому в отчёте дополнительно приводится F1 положительного класса.
-
-В multilabel-задаче рассматривается подмножество из трёх заданных классов. Каждый пример размечается двумя единицами — меткой суперкласса и меткой точного класса. Для неё Test Accuracy — это subset accuracy (весь вектор должен совпасть), дополнительная метрика — Hamming accuracy.
-
-Все случайные состояния фиксируются значением 42. Преобразования признаков обучаются только на train, тестовая часть не используется при подборе параметров.
+Для бинарной задачи обучение сбалансировано случайной выборкой отрицательных примеров, а тестирование проводится на полной тестовой части CIFAR-100. Для multilabel Test Accuracy является subset accuracy: весь вектор меток должен совпасть; дополнительно приводится Hamming Accuracy. Все случайные состояния фиксируются значением 42.
