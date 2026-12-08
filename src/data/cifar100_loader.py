@@ -87,7 +87,7 @@ def build_tasks(train_images: np.ndarray, train_targets: np.ndarray,
         "multilabel", "Многометочная классификация: суперкласс и точный класс",
         train_images[ml_train_mask], test_images[ml_test_mask],
         encode_pairs(train_targets[ml_train_mask]), encode_pairs(test_targets[ml_test_mask]),
-        MULTILABEL_NAMES.copy(),
+        list(MULTILABEL_NAMES),
         "Обучение: 500 изображений каждого из turtle, snail и bottles (1500 всего); "
         "тест: 100 изображений каждого класса (300 всего). Каждый целевой вектор содержит "
         "две единицы: суперкласс и соответствующий точный класс."
