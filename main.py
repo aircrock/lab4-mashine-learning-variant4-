@@ -4,7 +4,7 @@ from pathlib import Path
 from config import DATA_DIR, DEFAULT_EPOCHS, QUICK_EPOCHS, RESULTS_DIR, TASK_NAMES, SEED
 from src.data.cifar100_loader import load_tasks
 from src.data.preprocessing import extract_ml_features
-from src.evaluation.report_generator import write_reports
+from src.evaluation.results_export import write_summary_csv
 from src.evaluation.visualization import create_task_plots
 from src.training.cnn_trainer import train_cnn
 from src.training.ml_trainer import train_classical
@@ -13,7 +13,7 @@ from src.utils.seed import get_device, set_seed
 def run_pipeline(data_dir: str | Path = DATA_DIR, output_dir: str | Path = RESULTS_DIR,
                  selected_tasks: list[str] | None = None, quick: bool = False,
                  epochs_override: int | None = None, device_str: str = "auto") -> Path:
-    """Запускает выбранные задачи и сохраняет метрики, графики и отчёты."""
+    """Запускает выбранные задачи и сохраняет метрики и графики."""
     set_seed(SEED)
     device = get_device(device_str)
     epochs = epochs_override if epochs_override is not None else (QUICK_EPOCHS if quick else DEFAULT_EPOCHS)
@@ -34,11 +34,10 @@ def run_pipeline(data_dir: str | Path = DATA_DIR, output_dir: str | Path = RESUL
         results = classical_results + cnn_results
         all_results[task_name] = results
         create_task_plots(task, results, output_dir / "plots")
-    write_reports(tasks, all_results, output_dir, epochs, str(device))
-    report_path = output_dir / "report.md"
-    print(f"\nГотово. Отчёты: {report_path} и {output_dir / 'report.pdf'}", flush=True)
-    print(f"Сводная таблица: {output_dir / 'summary_metrics.csv'}", flush=True)
-    return report_path
+    summary_path = write_summary_csv(all_results, output_dir)
+    print(f"\nГотово. Сводная таблица: {summary_path}", flush=True)
+    print(f"Графики сохранены в: {output_dir / 'plots'}", flush=True)
+    return summary_path
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Лабораторная работа №4: CIFAR-100, вариант 4")
