@@ -36,9 +36,9 @@ from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
 SEED = 42
-FOOD_CONTAINER_CLASSES = ["bottles", "bowls", "cans", "cups", "plates"]
-MULTICLASS_CLASSES = ["bottles", "bowls", "cans"]
-MULTILABEL_CLASSES = ["turtle", "snail", "bottles"]
+FOOD_CONTAINER_CLASSES = ["bottle", "bowl", "can", "cup", "plate"]
+MULTICLASS_CLASSES = ["bottle", "bowl", "can"]
+MULTILABEL_CLASSES = ["turtle", "snail", "bottle"]
 MULTILABEL_NAMES = [
     "reptiles", "non-insect invertebrates", "food containers",
     "turtle", "snail", "bottles"
@@ -119,7 +119,7 @@ def build_tasks(train_images: np.ndarray, train_targets: np.ndarray,
     tasks["multiclass_cat"] = TaskData(
         "multiclass_cat", "Многоклассовая классификация: категориальные метки",
         train_images[train_mask], test_images[test_mask], y_cat_train, y_cat_test,
-        MULTICLASS_CLASSES.copy(),
+        ["bottles", "bowls", "cans"],
         "Обучение: 500 изображений каждого из трёх классов (1500 всего); "
         "тест: 100 изображений каждого класса (300 всего)."
     )
@@ -142,7 +142,7 @@ def build_tasks(train_images: np.ndarray, train_targets: np.ndarray,
         mapping = {
             class_to_id["turtle"]: (0, 3),
             class_to_id["snail"]: (1, 4),
-            class_to_id["bottles"]: (2, 5),
+            class_to_id["bottle"]: (2, 5),
         }
         for row, target in enumerate(targets):
             superclass_col, fine_col = mapping[int(target)]
