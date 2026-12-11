@@ -40,13 +40,11 @@ lab4-mashine-learning-variant4-/
 │   ├── evaluation/
 │   │   ├── metrics.py
 │   │   ├── visualization.py
-│   │   └── report_generator.py
+│   │   └── results_export.py       # Экспорт метрик в CSV
 │   └── utils/seed.py
 ├── tests/test_pipeline.py
 └── results/
     ├── summary_metrics.csv
-    ├── report.md
-    ├── report.pdf
     └── plots/{binary,multiclass_cat,multiclass_onehot,multilabel}/
 ~~~
 
@@ -82,6 +80,6 @@ Smoke-тесты используют синтетические данные и
 
 ## Результаты
 
-В results/ хранятся summary_metrics.csv, report.md, report.pdf и графики по каждой задаче: матрицы ошибок, сравнение Accuracy, кривые обучения CNN и число обучаемых параметров.
+В results/ хранятся summary_metrics.csv и графики по каждой задаче: матрицы ошибок, сравнение Accuracy, кривые обучения CNN и число обучаемых параметров. PDF-отчёт подготавливается отдельно и программой не генерируется.
 
 Для бинарной задачи обучение сбалансировано случайной выборкой отрицательных примеров, а тестирование проводится на полной тестовой части CIFAR-100. Для multilabel Test Accuracy является subset accuracy: весь вектор меток должен совпасть; дополнительно приводится Hamming Accuracy. Все случайные состояния фиксируются значением 42.

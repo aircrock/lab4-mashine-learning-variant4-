@@ -33,7 +33,7 @@ jobs:
         run: python -m tests.test_pipeline
       - name: Run experiment on CIFAR-100
         run: python main.py --quick --epochs 3 --device cpu
-      - name: Commit generated report and plots
+      - name: Commit metrics and plots
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
