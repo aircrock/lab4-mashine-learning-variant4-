@@ -29,6 +29,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements.txt
+      - name: Run modular pipeline smoke tests
+        run: python -m tests.test_pipeline
       - name: Run experiment on CIFAR-100
         run: python main.py --quick --epochs 3 --device cpu
       - name: Commit generated report and plots
